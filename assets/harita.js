@@ -101,5 +101,6 @@ function git(ad) {
 }
 document.querySelectorAll(".geri").forEach(b => b.addEventListener("click", () => git("ana")));
 addEventListener("popstate", () => goster(location.hash.slice(1)));
-addEventListener("resize", () => { if (!$("diss").hidden) haritaCiz(); });
+let haritaEn = 0;
+new ResizeObserver(() => { const w = $("harita").clientWidth; if (w && w !== haritaEn) { haritaEn = w; haritaCiz(); } }).observe($("harita"));   // kaydırma çubuğu çıkınca da yeniden çiz
 if (SAYFA.includes(location.hash.slice(1))) goster(location.hash.slice(1));
