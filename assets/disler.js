@@ -25,6 +25,6 @@ const DISLER = [
   { ad: "AI Slop", atan: ["Salih"], yiyen: ["Sinan"], video: "" },
   { ad: "Yeter", atan: ["Salih"], yiyen: ["Sinan"], video: "https://youtu.be/rnyxk6Wd3_4" },
   { ad: "Ömbo", atan: ["Salih"], yiyen: ["FÖŞ"], video: "" },
-  { ad: "Kaniş", atan: ["Salih"], yiyen: ["Can"], video: "" },
+  { ad: "Kaniş", atan: ["Salih"], yiyen: ["Can"], video: "https://youtu.be/FU96lFiEw3c" },
   { ad: "He Is Back", atan: ["Sinan"], yiyen: ["Salih", "FÖŞ"], video: "https://youtu.be/UEGNJJ_2Z-0" }
 ].map((d, i) => ({ no: i + 1, ...d }));

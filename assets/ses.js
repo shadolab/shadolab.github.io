@@ -1,7 +1,6 @@
-// Ses: dosya yok, hepsi tarayıcıda üretiliyor. Kapalı başlar. Düğme: kapalı → müzik ve efekt → yalnız efekt → kapalı.
+// Ses: dosya yok, hepsi tarayıcıda üretiliyor. Müzik ve efektin ayrı düğmesi var, ikisi de kapalı başlar.
 const Ses = (() => {
-  const HAL = ["Ses kapalı", "Müzik açık", "Yalnız efekt"];
-  let hal = 0, ax = null, ana, muz, gur, zaman = 0, adimNo = 0, sayac = 0;
+  let muzik = false, efekt = false, ax = null, ana, muz, gur, zaman = 0, adimNo = 0, sayac = 0;
   function gurultu(c) { const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
   function kur(c) {
     const komp = c.createDynamicsCompressor(); komp.threshold.value = -16; komp.ratio.value = 5; komp.connect(c.destination);
@@ -53,25 +52,27 @@ const Ses = (() => {
     if (Math.floor(n / 64) % 2 && EZGI[s]) ton(c, h, t, EZGI[s] * (o === 3 && s > 8 ? .944 : 1), .5, { tip: "sine", ust: .075, ata: .02 });
     if (Math.random() < .3) hisir(c, h, g, t + Math.random() * VURUS, .012, { f: 3000, q: 2, ust: .06 });     // plak çıtırtısı
   }
-  function dongu() { if (hal !== 1 || !ax) return; if (zaman < ax.currentTime) zaman = ax.currentTime + .06; while (zaman < ax.currentTime + .3) { adimCal(ax, muz, gur, adimNo++, zaman); zaman += VURUS; } }
+  function dongu() { if (!muzik || !ax) return; if (zaman < ax.currentTime) zaman = ax.currentTime + .06; while (zaman < ax.currentTime + .3) { adimCal(ax, muz, gur, adimNo++, zaman); zaman += VURUS; } }
 
   const son = {};
   function cal(ad) {
-    if (!hal || !ax || !E[ad]) return;
+    if (!efekt || !ax || !E[ad]) return;
     const t = ax.currentTime; if (t - (son[ad] ?? -1) < .045) return; son[ad] = t;
     E[ad](ax, ana, gur, t + .001);
   }
-  function degis() {
-    hal = (hal + 1) % 3;
+  function hazirla() {
     if (!ax) { ax = new (window.AudioContext || window.webkitAudioContext)(); ({ ana, muz, gur } = kur(ax)); }
-    clearInterval(sayac);
-    if (hal) ax.resume(); if (hal === 1) { zaman = 0; adimNo = 0; sayac = setInterval(dongu, 90); dongu(); }
-    muz.gain.setTargetAtTime(hal === 1 ? .5 : .0001, ax.currentTime, .05);
-    $("ses").querySelector("span").textContent = HAL[hal]; $("ses").classList.toggle("acik", hal > 0);
-    cal("tik");
+    muzik || efekt ? ax.resume() : ax.suspend();
   }
-  $("ses").addEventListener("click", degis);
-  document.addEventListener("visibilitychange", () => { if (ax) document.hidden ? ax.suspend() : hal && ax.resume(); });
+  function dugme(id, acik, ad) { const b = $(id); b.classList.toggle("acik", acik); b.setAttribute("aria-pressed", String(acik)); b.querySelector("span").textContent = `${ad} ${acik ? "açık" : "kapalı"}`; }
+  $("ses-muzik").addEventListener("click", () => {
+    muzik = !muzik; hazirla(); clearInterval(sayac);
+    if (muzik) { zaman = 0; adimNo = 0; sayac = setInterval(dongu, 90); dongu(); }
+    muz.gain.setTargetAtTime(muzik ? .5 : .0001, ax.currentTime, .05);
+    dugme("ses-muzik", muzik, "Müzik");
+  });
+  $("ses-efekt").addEventListener("click", () => { efekt = !efekt; hazirla(); dugme("ses-efekt", efekt, "Efekt"); cal("cikan"); });
+  document.addEventListener("visibilitychange", () => { if (ax) document.hidden ? ax.suspend() : (muzik || efekt) && ax.resume(); });
   async function dene(sn) {                                    // yalnız sınama için: müziği ve efektleri belleğe yazar
     const c = new OfflineAudioContext(1, 44100 * sn, 44100), k = kur(c); let n = 0;
     for (let t = .05; t < sn - 1; t += VURUS) adimCal(c, k.muz, k.gur, n++, t);
@@ -79,5 +80,5 @@ const Ses = (() => {
     const d = (await c.startRendering()).getChannelData(0); let m = 0, r = 0; for (const v of d) { m = Math.max(m, Math.abs(v)); r += v * v; }
     return { tepe: +m.toFixed(3), rms: +Math.sqrt(r / d.length).toFixed(3), efekt: Object.keys(E).length };
   }
-  return { cal, dene, hal: () => hal };
+  return { cal, dene, durum: () => ({ muzik, efekt, ax: ax?.state }) };
 })();
