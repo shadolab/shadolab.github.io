@@ -3,40 +3,278 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>Shado Lab</title>
-<style>
-body{margin:0;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:1.4rem;text-align:center;padding:2rem;background:#17403a;color:#f0e6c4;font:1.25rem/1.45 Georgia,serif}
-svg{width:min(44vw,13rem);height:auto}h1{margin:0;font-size:2.4rem;line-height:1.1}p{margin:0;max-width:26rem}
-</style>
+<meta name="description" content="Dr. Shadoom'un laboratuvarı. Karanlık sanatlar, duman ve diss.">
+<meta name="theme-color" content="#2f7a66">
+<meta property="og:title" content="Shado Lab">
+<meta property="og:description" content="Dr. Shadoom'un laboratuvarı. Karanlık sanatlar, duman ve diss.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://shadolab.github.io/assets/kapak.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta property="og:url" content="https://shadolab.github.io/">
+<link rel="icon" href="assets/ikon.svg?v=5549ffb0" type="image/svg+xml">
+<link rel="stylesheet" href="assets/stil.css?v=2e2f178f">
 </head>
 <body>
-<svg viewBox="0 0 120 264" aria-hidden="true"><path d="M2 264V72Q2 20 60 2Q118 20 118 72V264Z" fill="#101a19"/><g transform="translate(10 0)" stroke="#101a19" stroke-width="2.5"><path d="M0 264V74Q0 28 50 11Q100 28 100 74V264Z" fill="#5f7771"/><path d="M25 264V24M50 264V11M75 264V24"/><path d="M0 62H100V76H0ZM0 214H100V228H0Z" fill="#33443f"/><path d="M36 152V136A14 14 0 0 1 64 136V152" fill="none" stroke-width="7"/><path d="M26 150H74V192H26Z" fill="#c9973a"/><circle cx="50" cy="168" r="6" fill="#101a19"/></g></svg>
-<h1>Kapı kapalı</h1>
-<p id="not">Dr. Shadoom içeride hazırlanıyor. Hazır olunca duyarsınız.</p>
-<script>
-(async () => {
-  const yaz = s => { document.getElementById("not").textContent = s; };
-  const m = location.hash.match(/anahtar=([\w-]{43})/);
-  let k = m && m[1];
-  try { k = k || localStorage.getItem("shado-anahtar"); } catch {}
-  if (!k) return;
-  if (m) history.replaceState(null, "", location.pathname);
-  let html;
-  try {
-    const coz = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-    const y = await fetch("site.bin", { cache: "no-cache" });
-    if (!y.ok) throw new Error("ag");
-    const v = new Uint8Array(await y.arrayBuffer());
-    const key = await crypto.subtle.importKey("raw", coz(k + "="), "AES-GCM", false, ["decrypt"]);
-    html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: v.slice(0, 12) }, key, v.slice(12)));
-  } catch (e) {
-    yaz(e.name === "OperationError" ? "Bu anahtar kapıya uymadı." : "Kapı açılamadı. İnternetini kontrol edip sayfayı yenile.");
-    return;
-  }
-  try { localStorage.setItem("shado-anahtar", k); } catch {}
-  document.open(); document.write(html); document.close();
-})();
-</script>
+
+<div id="kurban" hidden data-alet="toz">
+  <canvas id="kurban-resim" tabindex="0" aria-label="Yok edilecek site. Aletle dokun, ya da Enter'a bas."></canvas><canvas id="kurban-leke"></canvas><canvas id="kurban-parca"></canvas>
+  <div class="aletler" id="aletler">
+    <p id="kurban-not" aria-live="polite"></p>
+    <div class="alet-sira">
+      <button type="button" data-alet="toz" aria-pressed="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 36V24L8 17Q7 13 11 14L15 18V7Q17 3 19 7V15V4Q21 1 23 4V15V7Q25 4 27 7V17L29 12Q32 10 32 14L28 27V36Z"/></svg>Toz et</button>
+      <button type="button" data-alet="yak" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3Q32 15 31 25Q30 36 20 37Q10 36 9 26Q9 19 14 14Q15 20 18 20Q22 14 20 3Z"/></svg>Yak</button>
+      <button type="button" data-alet="diss" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="25" cy="13" r="9"/><path d="M18 18L6 33L9 36L23 22Z"/></svg>Diss at</button>
+      <button type="button" data-alet="sic" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 35Q3 28 10 25Q8 18 15 17Q14 11 20 9Q22 7 22 3Q30 9 26 16Q33 18 30 25Q37 28 32 35Z"/></svg>Sıç</button>
+      <button type="button" id="kurban-gec">Geç</button>
+    </div>
+  </div>
+</div>
+<div hidden>
+  <img id="k-xalo" src="assets/kurban/xalo.webp?v=db3680a4" alt=""><img id="k-xalo-dar" src="assets/kurban/xalo-dar.webp?v=570300eb" alt=""><img id="k-taso" src="assets/kurban/taso.webp?v=a9127b59" alt=""><img id="k-taso-dar" src="assets/kurban/taso-dar.webp?v=72d78ae8" alt="">
+</div>
+<button type="button" id="ses" aria-live="polite"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 11H10L17 5V25L10 19H4Z"/><path class="dalgacik" d="M21 10Q24 15 21 20M24 7Q29 15 24 23" fill="none"/></svg><span>Ses kapalı</span></button>
+<div id="ana">
+<header class="taht" id="taht">
+  <svg class="isinlar" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="isinlar"></g></svg>
+
+  <h1 class="ad" aria-label="Shado Lab">
+    <span class="sol" aria-hidden="true">Shado</span>
+    <span class="sag" aria-hidden="true"><i>L</i><i>a</i><i>b</i></span>
+  </h1>
+
+  <div class="giris">
+    <p>Burası Dr. Shadoom'un laboratuvarı. Diğer laboratuvarlarda kediler ve slime'lar var. Burada karanlık sanatlar, duman ve diss var.</p>
+    <p>Mikrofon ondaysa hüküm de ondadır.</p>
+  </div>
+
+  <div class="figur-kutu"><p id="balon" aria-live="polite" hidden></p>
+  <svg class="figur" id="figur" viewBox="0 0 520 750" role="group" aria-label="Dr. Shadoom: kıvırcık saçlı, bıyıklı, siyah pelerinli duman büyücüsü. Sağ elinin üstünde bir mikrofon süzülüyor, önünde altı mum yanıyor.">
+<defs><pattern id="tarama" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="2.6" height="8" fill="#8d5c3e"/></pattern>
+<pattern id="orgu" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H8M0 0V8" stroke="#101a19" stroke-width="2.4"/></pattern>
+<path id="yazi-yol" d="M260 262m-218 0a218 218 0 1 1 436 0a218 218 0 1 1 -436 0"/></defs>
+<g stroke="#101a19" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<g id="plak"><circle cx="260" cy="262" r="240" fill="#143832"/><g fill="none" stroke="#2f7a66" stroke-width="2"><circle cx="260" cy="262" r="200"/><circle cx="260" cy="262" r="188"/><circle cx="260" cy="262" r="176"/><circle cx="260" cy="262" r="158"/><circle cx="260" cy="262" r="146"/><circle cx="260" cy="262" r="134"/><circle cx="260" cy="262" r="116"/></g><circle cx="260" cy="262" r="204" fill="none" stroke="#c9973a" stroke-width="3"/><text class="plak-yazi" fill="#f0e6c4" stroke="none"><textPath href="#yazi-yol" textLength="1350">Karanlık sanatlar ✦ duman ✦ mikrofon ✦ hüküm ✦ diss ✦ melankoli ✦ </textPath></text></g>
+<path id="kablo" fill="none" stroke="#101a19" stroke-width="9" d="M464 262Q500 330 474 400Q430 470 486 540Q520 600 440 650"/><path fill="none" stroke="#5f7771" stroke-width="3" d="M464 262Q500 330 474 400Q430 470 486 540Q520 600 440 650"/>
+<g id="aura"><path fill="#a3231d" d="M260 -40L300 40L372 -14L372 78L462 52L424 134L520 150L444 214L512 290L416 282L420 370L340 318L260 392L180 318L100 370L104 282L8 290L76 214L0 150L96 134L58 52L148 78L148 -14L220 40Z"/><path fill="#f4c542" d="M260 10L290 74L346 36L344 108L410 92L380 152L450 170L392 214L440 270L366 258L364 320L306 284L260 338L214 284L156 320L154 258L80 270L128 214L70 170L140 152L110 92L176 108L174 36L230 74Z"/></g>
+<g id="adam">
+<g id="bacaklar"><path fill="#22302e" d="M196 676L188 742H236L240 676ZM280 676L284 742H332L324 676Z"/><path fill="#f0e6c4" d="M190 734H236V752H190ZM284 734H330V752H284Z"/><path fill="#2c6bed" d="M176 750Q176 738 196 742H238V764H182Q174 762 176 750ZM282 742H324Q344 738 344 750Q346 762 338 764H282Z"/><path fill="#f0e6c4" d="M196 740Q214 730 230 742L226 754H200ZM290 742Q306 730 324 740L320 754H294Z"/></g>
+<g data-yer="pelerin">
+<path fill="#a3231d" d="M196 318L120 196Q176 214 204 262H316Q344 214 400 196L324 318Z"/><path fill="#6d1512" stroke="none" d="M202 306L140 214Q180 228 206 270ZM318 306L380 214Q340 228 314 270Z"/>
+<path fill="#0f1716" d="M196 292Q128 300 84 344Q56 384 66 424Q92 500 150 560L196 430Z"/>
+<path fill="#a3231d" d="M84 344Q56 384 66 424Q88 490 138 548Q112 452 118 372Q104 346 84 344Z"/>
+<path fill="#6d1512" stroke="none" d="M106 360Q92 410 134 534Q114 452 118 372Z"/><g transform="matrix(-1 0 0 1 520 0)"><path fill="#0f1716" d="M196 292Q128 300 84 344Q56 384 66 424Q92 500 150 560L196 430Z"/>
+<path fill="#a3231d" d="M84 344Q56 384 66 424Q88 490 138 548Q112 452 118 372Q104 346 84 344Z"/>
+<path fill="#6d1512" stroke="none" d="M106 360Q92 410 134 534Q114 452 118 372Z"/></g>
+<path fill="#0f1716" d="M200 284Q260 320 320 284Q356 296 372 340Q398 500 446 690H74Q122 500 148 340Q164 296 200 284Z"/>
+<path fill="#a3231d" d="M226 316L196 690H324L294 316Z"/><path fill="#182422" d="M234 316L214 690H306L286 316Z"/><path fill="none" stroke="#3a4f4b" stroke-width="3.4" d="M246 480L240 676M274 480L280 676"/>
+<path fill="#22302e" d="M222 308Q260 336 298 308L308 470Q260 520 212 470Z"/>
+<path fill="none" stroke="#3a4f4b" stroke-width="4" d="M168 360Q150 520 116 668M352 360Q370 520 404 668M186 330Q180 500 160 676M334 330Q340 500 360 676"/>
+</g>
+<g class="kafa-grup" data-yer="sac"><g fill="#101a19" stroke="#101a19" stroke-width="8"><circle cx="194" cy="160" r="25"/><circle cx="197" cy="143" r="26"/><circle cx="204" cy="127" r="27"/><circle cx="217" cy="114" r="25"/><circle cx="233" cy="105" r="26"/><circle cx="251" cy="100" r="27"/><circle cx="269" cy="100" r="25"/><circle cx="287" cy="105" r="26"/><circle cx="303" cy="114" r="27"/><circle cx="316" cy="127" r="25"/><circle cx="323" cy="143" r="26"/><circle cx="326" cy="160" r="27"/><circle cx="189" cy="168" r="23"/><circle cx="333" cy="174" r="23"/><circle cx="183" cy="191" r="23"/><circle cx="339" cy="197" r="23"/><circle cx="182" cy="214" r="23"/><circle cx="340" cy="220" r="23"/><circle cx="187" cy="237" r="23"/><circle cx="335" cy="243" r="23"/><circle cx="197" cy="260" r="23"/><circle cx="325" cy="266" r="23"/><circle cx="189" cy="283" r="23"/><circle cx="333" cy="289" r="23"/><circle cx="260" cy="150" r="60"/><circle cx="212" cy="206" r="30"/><circle cx="308" cy="206" r="30"/><circle cx="214" cy="246" r="24"/><circle cx="306" cy="246" r="24"/></g><g fill="#231813" stroke="none"><circle cx="194" cy="160" r="25"/><circle cx="197" cy="143" r="26"/><circle cx="204" cy="127" r="27"/><circle cx="217" cy="114" r="25"/><circle cx="233" cy="105" r="26"/><circle cx="251" cy="100" r="27"/><circle cx="269" cy="100" r="25"/><circle cx="287" cy="105" r="26"/><circle cx="303" cy="114" r="27"/><circle cx="316" cy="127" r="25"/><circle cx="323" cy="143" r="26"/><circle cx="326" cy="160" r="27"/><circle cx="189" cy="168" r="23"/><circle cx="333" cy="174" r="23"/><circle cx="183" cy="191" r="23"/><circle cx="339" cy="197" r="23"/><circle cx="182" cy="214" r="23"/><circle cx="340" cy="220" r="23"/><circle cx="187" cy="237" r="23"/><circle cx="335" cy="243" r="23"/><circle cx="197" cy="260" r="23"/><circle cx="325" cy="266" r="23"/><circle cx="189" cy="283" r="23"/><circle cx="333" cy="289" r="23"/><circle cx="260" cy="150" r="60"/><circle cx="212" cy="206" r="30"/><circle cx="308" cy="206" r="30"/><circle cx="214" cy="246" r="24"/><circle cx="306" cy="246" r="24"/></g><path d="M254 113Q248 115 246 116Q243 117 240 118Q237 119 234 119Q231 120 228 121Q225 122 223 125Q221 127 220 130Q220 133 220 136Q219 139 218 142Q217 144 215 146Q213 148 210 151Q208 153 207 156Q206 159 207 164Q209 170 210 175Q211 180 210 184Q208 188 206 192Q203 196 204 200M266 113Q272 115 274 116Q277 117 280 118Q283 119 286 119Q289 120 292 121Q295 122 297 125Q299 127 300 130Q300 133 300 136Q301 139 302 142Q303 144 305 146Q307 148 310 151Q312 153 313 156Q314 159 313 164Q311 170 310 175Q309 180 310 184Q312 188 314 192Q317 196 316 200M253 102Q246 105 242 106Q239 106 235 107Q231 108 228 109Q224 110 222 113Q219 116 218 120Q217 123 215 126Q213 129 210 131Q206 133 203 135Q200 138 199 141Q197 145 199 149Q200 153 202 156Q203 160 201 165Q199 170 195 175Q192 180 193 184Q194 188 196 192Q199 196 199 200Q200 204 198 208Q196 212 194 216Q192 220 193 224Q194 228 196 232M267 102Q274 105 278 106Q281 106 285 107Q289 108 292 109Q296 110 298 113Q301 116 302 120Q303 123 305 126Q307 129 310 131Q314 133 317 135Q320 138 321 141Q323 145 321 149Q320 153 318 156Q317 160 319 165Q321 170 325 175Q328 180 327 184Q326 188 324 192Q321 196 321 200Q320 204 322 208Q324 212 326 216Q328 220 327 224Q326 228 324 232M251 92Q243 95 239 95Q234 96 230 96Q226 97 222 100Q219 103 217 107Q215 112 212 114Q209 116 204 118Q199 120 196 123Q193 126 193 131Q194 136 194 140Q194 144 193 148Q191 151 188 155Q185 159 184 164Q184 169 186 175Q188 180 188 184Q188 188 186 192Q184 196 182 200Q181 204 182 208Q184 212 186 216Q188 220 188 224Q188 228 186 232Q184 236 182 240Q181 244 182 248Q184 252 186 256Q188 260 188 264M269 92Q277 95 281 95Q286 96 290 96Q294 97 298 100Q301 103 303 107Q305 112 308 114Q311 116 316 118Q321 120 324 123Q327 126 327 131Q326 136 326 140Q326 144 327 148Q329 151 332 155Q335 159 336 164Q336 169 334 175Q332 180 332 184Q332 188 334 192Q336 196 338 200Q339 204 338 208Q336 212 334 216Q332 220 332 224Q332 228 334 232Q336 236 338 240Q339 244 338 248Q336 252 334 256Q332 260 332 264M250 82Q241 84 235 85Q230 85 226 87Q221 89 218 93Q215 98 211 100Q207 103 201 104Q196 105 193 109Q190 113 190 119Q189 124 188 128Q186 133 182 136Q177 140 176 145Q175 149 177 154Q179 159 179 163Q180 167 179 170Q177 173 174 177Q172 180 171 184Q170 188 172 192Q174 196 176 200Q178 204 177 208Q177 212 174 216Q172 220 171 224Q170 228 172 232Q174 236 176 240Q178 244 177 248M270 82Q279 84 285 85Q290 85 294 87Q299 89 302 93Q305 98 309 100Q313 103 319 104Q324 105 327 109Q330 113 330 119Q331 124 332 128Q334 133 338 136Q343 140 344 145Q345 149 343 154Q341 159 341 163Q340 167 341 170Q343 173 346 177Q348 180 349 184Q350 188 348 192Q346 196 344 200Q342 204 343 208Q343 212 346 216Q348 220 349 224Q350 228 348 232Q346 236 344 240Q342 244 343 248" fill="none" stroke="#5b3f30" stroke-width="3"/></g>
+<path fill="#d9a87e" d="M236 250H284V292Q260 314 236 292Z"/><path fill="#a87551" stroke="none" d="M238 262Q260 284 282 262V276Q260 294 238 276Z"/>
+<g data-yer="pelerin"><path fill="#2c3d3a" d="M192 300Q196 262 226 272Q242 312 260 318Q278 312 294 272Q324 262 328 300Q306 344 260 350Q214 344 192 300Z"/><path fill="none" stroke="#f0e6c4" stroke-width="4" d="M240 326V388M280 326V376"/></g>
+<g class="kafa-grup"><g data-yer="yuz">
+<path fill="#d9a87e" d="M211 160Q209 214 224 242Q240 268 260 270Q280 268 296 242Q311 214 309 160Q304 116 260 114Q216 116 211 160Z"/>
+<path fill="url(#tarama)" stroke="none" opacity=".75" d="M286 124Q306 134 308 164Q309 206 298 232Q288 200 292 170Z"/>
+<path fill="#3a261b" stroke="none" opacity=".74" d="M213 196Q214 236 230 254Q246 273 260 273Q274 273 290 254Q306 236 307 196Q301 226 289 238Q280 247 268 249H252Q240 247 231 238Q219 226 213 196Z"/>
+<path fill="#b4644f" stroke-width="2.4" d="M244 231Q252 227 260 230Q268 227 276 231Q260 242 244 231Z"/>
+<path fill="#231813" stroke-width="2.2" d="M232 236Q237 215 260 219Q283 215 288 236Q289 243 282 239Q272 229 260 229Q248 229 238 239Q231 243 232 236Z"/>
+<path fill="#231813" stroke-width="2.2" d="M253 243H267Q269 250 278 253Q278 271 260 276Q242 271 242 253Q251 250 253 243Z"/>
+<path fill="#efe9d6" stroke-width="2.5" d="M224 183Q237 175 250 183Q237 191 224 183Z"/><circle class="goz" cx="237" cy="183" r="5" fill="#8ff0ae" stroke="#101a19" stroke-width="1.6"/><path fill="#b98560" stroke-width="2.5" d="M222 183Q237 166 252 183Q237 177 222 183Z"/><path fill="none" stroke="#a87551" stroke-width="2.4" d="M227 194Q237 199 247 194"/><path fill="#efe9d6" stroke-width="2.5" d="M270 183Q283 175 296 183Q283 191 270 183Z"/><circle class="goz" cx="283" cy="183" r="5" fill="#8ff0ae" stroke="#101a19" stroke-width="1.6"/><path fill="#b98560" stroke-width="2.5" d="M268 183Q283 166 298 183Q283 177 268 183Z"/><path fill="none" stroke="#a87551" stroke-width="2.4" d="M273 194Q283 199 293 194"/>
+<path fill="none" stroke="#231813" stroke-width="7" d="M221 170Q236 160 251 162M299 170Q284 160 269 162"/>
+<path fill="none" stroke="#8d5c3e" stroke-width="3.4" d="M255 172Q254 194 250 204Q258 212 270 205"/>
+<g id="kapak-goz" fill="#c8966c" stroke-width="2.5"><path d="M222 183Q237 168 252 183Q237 193 222 183Z"/><path d="M268 183Q283 168 298 183Q283 193 268 183Z"/></g>
+<path id="disler" fill="#fff" stroke-width="2" d="M242 229Q260 224 278 229Q276 247 260 248Q244 247 242 229ZM248 228L251 238L255 228M265 228L269 238L272 228" />
+<g id="sigara"><path fill="#f0e6c4" stroke-width="2.6" d="M268 231L304 240L302 247L267 238Z"/><path fill="#c9973a" stroke-width="2.2" d="M268 231L278 233.500L276.500 240.500L267 238Z"/><path class="kor" fill="#ff6a2b" stroke-width="2" d="M304 240L310 241.500L308 248.500L302 247Z"/><g class="tutsu" fill="#cfe0cf" stroke="none"><circle cx="308" cy="240" r="4"/><circle cx="308" cy="240" r="5"/><circle cx="308" cy="240" r="4.500"/></g></g></g>
+<g data-yer="sac"><g fill="#101a19" stroke="#101a19" stroke-width="6"><circle cx="238" cy="116" r="17"/><circle cx="220" cy="128" r="17"/><circle cx="208" cy="148" r="14"/><circle cx="203" cy="170" r="12"/><circle cx="202" cy="192" r="11"/><circle cx="284" cy="116" r="17"/><circle cx="302" cy="128" r="17"/><circle cx="313" cy="148" r="14"/><circle cx="318" cy="170" r="12"/><circle cx="318" cy="192" r="11"/><circle cx="262" cy="108" r="17"/></g><g fill="#231813" stroke="none"><circle cx="238" cy="116" r="17"/><circle cx="220" cy="128" r="17"/><circle cx="208" cy="148" r="14"/><circle cx="203" cy="170" r="12"/><circle cx="202" cy="192" r="11"/><circle cx="284" cy="116" r="17"/><circle cx="302" cy="128" r="17"/><circle cx="313" cy="148" r="14"/><circle cx="318" cy="170" r="12"/><circle cx="318" cy="192" r="11"/><circle cx="262" cy="108" r="17"/></g><path d="M258 102Q251 103 247 104Q243 105 240 106Q237 108 233 109Q230 111 225 112Q221 113 218 116Q215 119 215 124Q215 129 213 132Q210 135 206 138Q202 142 202 146Q202 150 204 155Q205 160 204 164Q202 168 200 172Q198 175 198 179Q198 183 200 187M250 114Q241 115 237 117Q233 119 229 122Q225 126 220 128Q214 131 214 136M264 102Q272 103 276 104Q280 105 283 106Q287 108 290 109Q294 111 298 112Q302 113 305 116Q307 120 307 124Q306 129 308 132Q310 135 314 138Q318 142 318 146Q318 150 316 155Q315 160 316 164Q317 168 320 172Q322 175 322 179Q322 183 320 187M272 114Q281 115 285 117Q289 119 292 122Q296 126 301 128Q305 131 306 136" fill="none" stroke="#5b3f30" stroke-width="2.8"/></g><circle cx="212" cy="226" r="5" fill="none" stroke="#c9973a" stroke-width="3"/><circle cx="309" cy="225" r="5" fill="none" stroke="#c9973a" stroke-width="3"/></g>
+<g data-yer="kolye"><circle cx="260" cy="420" r="30" fill="#c9973a"/><circle cx="260" cy="420" r="22" fill="#143832" stroke-width="3"/><text x="260" y="435" text-anchor="middle" class="arma" stroke="none" fill="#f0e6c4">S</text></g>
+<g data-yer="el"><g transform="rotate(-48 100 352)"><path fill="#d9a87e" d="M104 352Q78 372 52 360Q32 348 26 322Q33 317 40 328L50 340Q40 316 41 300Q49 295 53 306L62 334Q60 310 64 296Q72 293 74 303L77 334Q80 314 87 305Q94 305 93 315L90 340Q100 332 108 336Z"/></g><g transform="matrix(-1 0 0 1 520 0)"><g transform="rotate(-48 100 352)"><path fill="#d9a87e" d="M104 352Q78 372 52 360Q32 348 26 322Q33 317 40 328L50 340Q40 316 41 300Q49 295 53 306L62 334Q60 310 64 296Q72 293 74 303L77 334Q80 314 87 305Q94 305 93 315L90 340Q100 332 108 336Z"/></g></g></g>
+<g class="buyu"><g fill="#101a19" stroke="#101a19" stroke-width="8"><circle cx="44" cy="322" r="13"/><circle cx="56" cy="306" r="16"/><circle cx="38" cy="290" r="18"/><circle cx="54" cy="268" r="22"/><circle cx="30" cy="248" r="22"/><circle cx="50" cy="224" r="26"/><circle cx="22" cy="200" r="24"/><circle cx="46" cy="176" r="28"/><circle cx="20" cy="152" r="22"/><circle cx="48" cy="132" r="22"/><circle cx="30" cy="112" r="15"/><circle cx="48" cy="98" r="10"/></g><g fill="#9fc4b2" stroke="none"><circle cx="44" cy="322" r="13"/><circle cx="56" cy="306" r="16"/><circle cx="38" cy="290" r="18"/><circle cx="54" cy="268" r="22"/><circle cx="30" cy="248" r="22"/><circle cx="50" cy="224" r="26"/><circle cx="22" cy="200" r="24"/><circle cx="46" cy="176" r="28"/><circle cx="20" cy="152" r="22"/><circle cx="48" cy="132" r="22"/><circle cx="30" cy="112" r="15"/><circle cx="48" cy="98" r="10"/></g><path d="M41 316A7 7 0 1 1 44 329M48 310A9 9 0 1 1 65 306M34 299A10 10 0 1 1 46 284M44 262A12 12 0 1 1 61 278M18 252A12 12 0 1 1 42 250M46 238A14 14 0 1 1 60 214M26 187A13 13 0 1 1 13 210M41 161A15 15 0 1 1 44 191M20 164A12 12 0 1 1 25 141M37 127A12 12 0 1 1 55 142M22 111A8 8 0 1 1 37 117M52 94A6 6 0 1 1 43 100" fill="none" stroke="#6f9c89" stroke-width="3.4"/></g>
+</g>
+<g id="nefes" fill="#cfe0cf" stroke="#101a19" stroke-width="3"></g>
+<g id="mik" data-yer="mik"><g id="halka" fill="none" stroke="#f0e6c4"><circle cx="452" cy="178" r="40"/><circle cx="452" cy="178" r="40"/><circle cx="452" cy="178" r="40"/></g>
+<path fill="#22302e" d="M436 208H468L461 268Q452 274 443 268Z"/><circle cx="452" cy="178" r="34" fill="#8da39a"/><circle cx="452" cy="178" r="34" fill="url(#orgu)"/><path fill="#c9973a" d="M418 172H486V186H418Z"/><circle cx="452" cy="228" r="4" fill="#a3231d" stroke-width="2"/></g>
+<g id="paket"><path fill="none" stroke-width="3" d="M70 470L48 430M110 470L132 430"/><path fill="#2c6bed" d="M30 432Q34 388 90 384Q146 388 150 432Q130 420 110 432Q90 420 70 432Q50 420 30 432Z"/><path fill="#c8966c" d="M58 472H122L128 556H52Z"/><path fill="#a87551" d="M58 472H122L124 494H56Z"/><text x="90" y="534" text-anchor="middle" class="paket-ad" stroke="none">menü</text><path fill="#f4c542" stroke-width="2.500" d="M66 472L62 448H70L72 472M78 472L78 442H86L85 472M92 472L95 444H103L99 472M106 472L112 450H119L112 472"/></g>
+<g class="duman"><g fill="#101a19" stroke="#101a19" stroke-width="8"><circle cx="-20" cy="684" r="31"/><circle cx="14" cy="692" r="29"/><circle cx="48" cy="689" r="35"/><circle cx="82" cy="677" r="37"/><circle cx="116" cy="677" r="36"/><circle cx="150" cy="678" r="30"/><circle cx="184" cy="686" r="43"/><circle cx="218" cy="679" r="32"/><circle cx="252" cy="691" r="45"/><circle cx="286" cy="690" r="35"/><circle cx="320" cy="699" r="29"/><circle cx="354" cy="697" r="33"/><circle cx="388" cy="679" r="30"/><circle cx="422" cy="683" r="43"/><circle cx="456" cy="680" r="38"/><circle cx="490" cy="691" r="35"/><circle cx="524" cy="689" r="29"/><circle cx="558" cy="677" r="32"/><circle cx="60" cy="650" r="34"/><circle cx="460" cy="650" r="34"/><circle cx="110" cy="664" r="38"/><circle cx="410" cy="664" r="38"/></g><g fill="#9fc4b2" stroke="none"><circle cx="-20" cy="684" r="31"/><circle cx="14" cy="692" r="29"/><circle cx="48" cy="689" r="35"/><circle cx="82" cy="677" r="37"/><circle cx="116" cy="677" r="36"/><circle cx="150" cy="678" r="30"/><circle cx="184" cy="686" r="43"/><circle cx="218" cy="679" r="32"/><circle cx="252" cy="691" r="45"/><circle cx="286" cy="690" r="35"/><circle cx="320" cy="699" r="29"/><circle cx="354" cy="697" r="33"/><circle cx="388" cy="679" r="30"/><circle cx="422" cy="683" r="43"/><circle cx="456" cy="680" r="38"/><circle cx="490" cy="691" r="35"/><circle cx="524" cy="689" r="29"/><circle cx="558" cy="677" r="32"/><circle cx="60" cy="650" r="34"/><circle cx="460" cy="650" r="34"/><circle cx="110" cy="664" r="38"/><circle cx="410" cy="664" r="38"/></g><path d="M-22 667A17 17 0 1 1 -25 700M10 707A16 16 0 1 1 24 679M67 686A19 19 0 1 1 30 683M97 691A20 20 0 1 1 75 658M99 687A20 20 0 1 1 136 676M151 661A16 16 0 1 1 142 692M198 705A24 24 0 1 1 180 663M200 680A18 18 0 1 1 234 686M276 697A25 25 0 1 1 233 675M276 673A19 19 0 1 1 287 709M321 684A16 16 0 1 1 312 713M338 689A18 18 0 1 1 365 711M400 668A17 17 0 1 1 372 685M413 705A23 23 0 1 1 440 668M449 660A21 21 0 1 1 454 701M474 681A19 19 0 1 1 500 708M510 681A16 16 0 1 1 533 702M541 682A17 17 0 1 1 575 681M70 634A19 19 0 1 1 44 660M478 644A19 19 0 1 1 441 648M89 667A21 21 0 1 1 130 670M399 646A21 21 0 1 1 412 685" fill="none" stroke="#6f9c89" stroke-width="4"/></g>
+<path fill="#101a19" d="M-60 704H580V752H-60Z"/>
+<g class="mum" data-kisi="Can" tabindex="0" role="button" aria-label="Can: diss at"><rect x="-24" y="594" width="72" height="154" fill="transparent" stroke="none"/>
+<path fill="#f0e6c4" d="M0 704V650Q2 643 12 645Q22 643 24 650V704Z"/><path fill="none" stroke="#c9b98a" stroke-width="3" d="M18 652V664"/><path fill="none" stroke-width="3" d="M12 645V637"/>
+<path class="alev" fill="#f4c542" stroke-width="3" style="transform-origin:12px 638px" d="M12 604Q25 624 12 638Q-1 624 12 604Z"/>
+<path class="is" fill="none" stroke="#cfe0cf" stroke-width="5" d="M12 634Q2 622 12 612Q22 602 12 590"/>
+<text x="12" y="736" text-anchor="middle" class="mum-ad">Can</text></g><g class="mum" data-kisi="Aykut" tabindex="0" role="button" aria-label="Aykut: diss at"><rect x="50" y="608" width="72" height="140" fill="transparent" stroke="none"/>
+<path fill="#f0e6c4" d="M74 704V664Q76 657 86 659Q96 657 98 664V704Z"/><path fill="none" stroke="#c9b98a" stroke-width="3" d="M92 666V678"/><path fill="none" stroke-width="3" d="M86 659V651"/>
+<path class="alev" fill="#f4c542" stroke-width="3" style="transform-origin:86px 652px" d="M86 618Q99 638 86 652Q73 638 86 618Z"/>
+<path class="is" fill="none" stroke="#cfe0cf" stroke-width="5" d="M86 648Q76 636 86 626Q96 616 86 604"/>
+<text x="86" y="736" text-anchor="middle" class="mum-ad">Aykut</text></g><g class="mum" data-kisi="Ahmet" tabindex="0" role="button" aria-label="Ahmet: diss at"><rect x="124" y="618" width="72" height="130" fill="transparent" stroke="none"/>
+<path fill="#f0e6c4" d="M148 704V674Q150 667 160 669Q170 667 172 674V704Z"/><path fill="none" stroke="#c9b98a" stroke-width="3" d="M166 676V688"/><path fill="none" stroke-width="3" d="M160 669V661"/>
+<path class="alev" fill="#f4c542" stroke-width="3" style="transform-origin:160px 662px" d="M160 628Q173 648 160 662Q147 648 160 628Z"/>
+<path class="is" fill="none" stroke="#cfe0cf" stroke-width="5" d="M160 658Q150 646 160 636Q170 626 160 614"/>
+<text x="160" y="736" text-anchor="middle" class="mum-ad">Ahmet</text></g><g class="mum" data-kisi="Ömer" tabindex="0" role="button" aria-label="Ömer: diss at"><rect x="324" y="618" width="72" height="130" fill="transparent" stroke="none"/>
+<path fill="#f0e6c4" d="M348 704V674Q350 667 360 669Q370 667 372 674V704Z"/><path fill="none" stroke="#c9b98a" stroke-width="3" d="M366 676V688"/><path fill="none" stroke-width="3" d="M360 669V661"/>
+<path class="alev" fill="#f4c542" stroke-width="3" style="transform-origin:360px 662px" d="M360 628Q373 648 360 662Q347 648 360 628Z"/>
+<path class="is" fill="none" stroke="#cfe0cf" stroke-width="5" d="M360 658Q350 646 360 636Q370 626 360 614"/>
+<text x="360" y="736" text-anchor="middle" class="mum-ad">Ömer</text></g><g class="mum" data-kisi="Salih" tabindex="0" role="button" aria-label="Salih: diss at"><rect x="398" y="608" width="72" height="140" fill="transparent" stroke="none"/>
+<path fill="#f0e6c4" d="M422 704V664Q424 657 434 659Q444 657 446 664V704Z"/><path fill="none" stroke="#c9b98a" stroke-width="3" d="M440 666V678"/><path fill="none" stroke-width="3" d="M434 659V651"/>
+<path class="alev" fill="#f4c542" stroke-width="3" style="transform-origin:434px 652px" d="M434 618Q447 638 434 652Q421 638 434 618Z"/>
+<path class="is" fill="none" stroke="#cfe0cf" stroke-width="5" d="M434 648Q424 636 434 626Q444 616 434 604"/>
+<text x="434" y="736" text-anchor="middle" class="mum-ad">Salih</text></g><g class="mum" data-kisi="Kaan" tabindex="0" role="button" aria-label="Kaan: diss at"><rect x="472" y="594" width="72" height="154" fill="transparent" stroke="none"/>
+<path fill="#f0e6c4" d="M496 704V650Q498 643 508 645Q518 643 520 650V704Z"/><path fill="none" stroke="#c9b98a" stroke-width="3" d="M514 652V664"/><path fill="none" stroke-width="3" d="M508 645V637"/>
+<path class="alev" fill="#f4c542" stroke-width="3" style="transform-origin:508px 638px" d="M508 604Q521 624 508 638Q495 624 508 604Z"/>
+<path class="is" fill="none" stroke="#cfe0cf" stroke-width="5" d="M508 634Q498 622 508 612Q518 602 508 590"/>
+<text x="508" y="736" text-anchor="middle" class="mum-ad">Kaan</text></g>
+</g></svg>
+
+  </div>
+
+  <div class="soz">
+    <div class="dugmeler"><button type="button" id="dissAt">Diss at</button><button type="button" id="yik" class="ikinci">Site yok et</button></div>
+    <p id="laf" aria-live="polite">Altı mum yanıyor. Altı kişi rahat. Şimdilik.</p>
+  </div>
+</header>
+
+<main>
+  <section class="kapilar" aria-labelledby="kapilar-b">
+    <h2 id="kapilar-b">Kapılar</h2>
+    <div class="sira" id="sira"></div>
+    <div class="duvar-dibi">
+      <p class="kapi-notu" id="kapiNotu" aria-live="polite">Kırmızı kapılar açık. Diğeri kilitli ama zorlayabilirsin.</p>
+      <div class="mahzen" id="mahzen">
+        <button type="button" id="kapak" aria-label="Yerdeki kapak"><svg viewBox="0 0 260 120" aria-hidden="true"><g stroke="#101a19" stroke-width="5" stroke-linejoin="round"><path d="M44 12H216L252 108H8Z" fill="#101a19"/><g class="merdiven"><path d="M56 22H204L212 44H48Z" fill="#6d1512"/><path d="M48 44H212L220 68H40Z" fill="#a3231d"/><path d="M40 68H220L230 96H30Z" fill="#f4c542"/></g><g class="kapak-tahta"><path d="M52 18H208L240 102H20Z" fill="#5a4632"/><path d="M92 18L78 102M130 18V102M168 18L182 102" fill="none"/><path d="M46 36H214L219 50H41ZM32 72H228L234 88H26Z" fill="#33443f"/><ellipse cx="130" cy="62" rx="17" ry="9" fill="none" stroke="#101a19" stroke-width="12"/><ellipse cx="130" cy="62" rx="17" ry="9" fill="none" stroke="#c9973a" stroke-width="5"/></g></g></svg></button>
+        <svg id="sis" aria-hidden="true"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="defter" aria-labelledby="defter-b">
+    <h2 id="defter-b">Düşman dosyaları</h2>
+    <p class="defter-giris">Dr. Shadoom kimseyi düşman saymaz. Sadece altı kişinin suçunu ve cezasını deftere yazar.</p>
+    <ul id="dosyalar"></ul>
+  </section>
+
+  <section class="fermanlar" aria-labelledby="ferman-b">
+    <h2 id="ferman-b">Fermanlar</h2>
+    <article>
+      <h3>Üçüncü ferman</h3>
+      <time datetime="2026-12-25">25 Aralık 2026</time>
+      <ul>
+        <li>Gönen yıkıma açıldı. Sapan hazır, tayfa mühimmat.</li>
+        <li>Aykut'un çimdeki savunması doğal sit alanı ilan edildi. Geçiş yok, şikâyet serbest.</li>
+        <li>Ömer onca turnuvanın birinden gümüş madalyayla döndü. Madalya meydanda, altını soran sürgünde.</li>
+        <li>Kendi aramızdaki maçlarda Ömer'i şimdiye kadar tek kişi yendi. O gün millî bayram, o kişi benim.</li>
+      </ul>
+    </article>
+    <article>
+      <h3>İkinci ferman</h3>
+      <time datetime="2026-12-25">25 Aralık 2026</time>
+      <ul>
+        <li>Mahzende ne olduğu sorulmayacak. Sis kendiliğinden çekilmez.</li>
+        <li>Dota 2, Counter-Strike ve Rocket League devlet sporu ilan edildi. Kaan'ın Dota'ya yaklaşması yasak.</li>
+        <li>Shadle başladı. Her gün bir kişi, bir kedi ya da bir rezillik.</li>
+        <li>Kara Kazan kaynıyor. Hamsinin arabaya dönüşmesi serbest bırakıldı.</li>
+        <li>XALO LAB ve Taşolab'ın yıkımı ziyaretçilere açıldı. Eldiven getirin.</li>
+      </ul>
+    </article>
+    <article>
+      <h3>Birinci ferman</h3>
+      <time datetime="2026-12-25">25 Aralık 2026</time>
+      <ul>
+        <li>Shado Lab kuruldu. Kutlamalar zorunludur.</li>
+        <li>Kedi denetimi kaldırıldı. Bu sitedeki hiçbir şey Taşo'ya gösterilmedi.</li>
+        <li>XALO LAB'daki slime'lara vatandaşlık teklif edildi. Cevap bekleniyor.</li>
+        <li>Gönen'in yıkımı için keşif ekibi yola çıktı. Mangal molası verdiler.</li>
+      </ul>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <p>Shado Lab. Taşo'nun denetiminden geçmemiştir.</p>
+</footer>
+</div>
+
+<main id="diss" hidden aria-labelledby="diss-b">
+  <div class="diss-ust">
+    <button type="button" class="geri">Mahzenden çık</button>
+    <h1 id="diss-b">Diss Haritası</h1>
+    <p>Burayı bulduysan ağzını sıkı tut. Yukarıdan aşağı, atılış sırasıyla. Ok kime gidiyorsa diss onadır. Bir diss'e bas, videosu açılsın.</p>
+  </div>
+  <div class="harita" id="harita"><div class="baslar" id="baslar"></div><svg id="cizim" role="group" aria-label="Diss'ler"></svg></div>
+</main>
+<main id="shadle" hidden aria-labelledby="shadle-b">
+  <button type="button" class="geri">Laboratuvara dön</button>
+  <h1 id="shadle-b">Shadle</h1>
+  <p>Dr. Shadoom bizden birini, bir hayvanı, bir mekânı, bir oyunu ya da bir siteyi aklından tuttu. Bul.</p>
+  <p id="shadle-mod"></p>
+  <form id="tahmin-form" autocomplete="off">
+    <label for="ara">Tahminin</label>
+    <div class="ara-satir">
+      <div class="ara-kutu"><input id="ara" type="text" role="combobox" aria-expanded="false" aria-controls="oneri" aria-autocomplete="list" placeholder="Bir isim yaz" enterkeyhint="go"><ul id="oneri" role="listbox" hidden></ul></div>
+      <button type="submit">Tahmin et</button>
+    </div>
+    <p id="kalan" aria-live="polite"></p>
+  </form>
+  <section id="sonuc" hidden aria-live="polite">
+    <div id="sonuc-resim" aria-hidden="true"></div>
+    <h2 id="sonuc-b"></h2><p id="sonuc-p"></p><p id="yarin"></p>
+    <div class="dugmeler"><button type="button" id="paylas">Sonucu kopyala</button></div>
+    <pre id="sonuc-metin" hidden></pre>
+  </section>
+  <div id="basliklar" class="kareler" aria-hidden="true" hidden></div>
+  <ol id="tahminler" reversed></ol>
+  <div class="aciklama"><p><i class="dogru"></i>Doğru</p><p><i class="kismi"></i>Kısmen doğru: ortak kişi ya da aynı yaka</p><p><i class="yanlis"></i>Yanlış, ok aradığın sayının yönü</p></div>
+  <div class="modlar"><button type="button" id="antrenman">Antrenman yap</button><button type="button" id="gunluge">Günün oyununa dön</button></div>
+</main>
+<main id="kazan" hidden aria-labelledby="kazan-b">
+  <button type="button" class="geri">Laboratuvara dön</button>
+  <div class="kazan-duzen">
+    <div class="kazan-sol">
+      <h1 id="kazan-b">Kara Kazan</h1>
+      <p class="kazan-giris">Dört maddeyle başla, ikişer ikişer kaynat. Sonunda kimin çıkacağını sen düşün.</p>
+      <div id="kazan-govde">
+        <div id="kazan-ici"></div>
+        <svg viewBox="0 0 300 190" aria-hidden="true"><g stroke="#101a19" stroke-width="6" stroke-linejoin="round"><path d="M70 178L58 150M230 178L242 150" stroke-width="16" stroke-linecap="round"/><path d="M34 52Q14 60 20 92Q26 112 44 108M266 52Q286 60 280 92Q274 112 256 108" fill="none" stroke-width="10"/><path d="M36 44Q20 178 150 180Q280 178 264 44Z" fill="#22302e"/><path d="M66 78Q62 132 98 154" fill="none" stroke="#5f7771" stroke-width="8" stroke-linecap="round"/><ellipse cx="150" cy="42" rx="124" ry="28" fill="#33443f"/><ellipse cx="150" cy="42" rx="106" ry="19" fill="#2f9e6b"/></g><g class="kabarcik" fill="#8ff0ae" stroke="#101a19" stroke-width="3"><circle cx="96" cy="40" r="9"/><circle cx="196" cy="44" r="12"/><circle cx="150" cy="36" r="7"/></g></svg>
+      </div>
+      <p id="kazan-soz" aria-live="polite">İki maddeye sırayla bas ya da birini öbürünün üstüne sürükle.</p>
+      <div class="modlar"><button type="button" id="kitap-ac">Kara Kitap</button><button type="button" id="ipucu">İpucu ver</button><button type="button" id="kazan-sifir">Kazanı dök</button></div>
+    </div>
+    <div class="kazan-sag"><div class="raf-ust"><p id="kesif"></p><button type="button" class="metin-dugme" id="gizle"></button></div><ul id="raf"></ul></div>
+  </div>
+</main>
+<main id="gonen" hidden aria-labelledby="gonen-b">
+  <button type="button" class="geri">Laboratuvara dön</button>
+  <div class="gonen-ust"><h1 id="gonen-b">Destroy Gönen</h1><div id="gonen-bolumler" role="group" aria-label="Bölümler"></div></div>
+  <div class="gonen-bilgi"><h2 id="gonen-ad"></h2><div class="gonen-cubuk"><i id="gonen-cubuk"></i><span id="gonen-yuzde">Yıkım %0</span></div></div>
+  <div class="gonen-sahne"><canvas id="gonen-tuval" tabindex="0" aria-label="Sapanlı yıkım oyunu. Oklarla nişan al, Enter ile fırlat, uçarken Enter gücü kullanır."></canvas><ol id="gonen-sira" aria-label="Atış sırası"></ol>
+    <div id="gonen-sonuc" hidden aria-live="polite"><div id="gonen-yildiz"></div><h2 id="gonen-sonuc-b"></h2><p id="gonen-sonuc-p"></p><div class="dugmeler"><button type="button" id="gonen-ileri">Sıradaki yıkım</button><button type="button" id="gonen-tekrar" class="ikinci">Bir daha yık</button></div></div></div>
+  <p id="gonen-ipucu"></p>
+  <div class="modlar"><button type="button" id="gonen-bastan">Bölümü baştan al</button></div>
+</main>
+<dialog id="kitap" aria-labelledby="kitap-b"><div class="kitap-ust"><h2 id="kitap-b">Kara Kitap</h2><button type="button" id="kitap-kapat">Kapat</button></div><div class="sekmeler"><button type="button" data-sekme="eksik">Eksik sayfalar</button><button type="button" data-sekme="yol">Sahneler ve tayfa</button><button type="button" data-sekme="tarif">Bulduğun tarifler</button></div><div id="kitap-ic"></div></dialog>
+<dialog id="sahne" aria-labelledby="sahne-b"><div id="sahne-resim"></div><div class="sahne-alt"><div><h2 id="sahne-b"></h2><p id="sahne-soz"></p></div><button type="button" id="sahne-kapat">Devam et</button></div></dialog>
+<dialog id="oynat" aria-labelledby="oynat-b">
+  <h2 id="oynat-b"></h2><p id="oynat-kim"></p><div id="oynat-video"></div>
+  <div class="oynat-alt"><button type="button" id="kapat">Kapat</button><a id="youtube" target="_blank" rel="noopener">YouTube'da aç</a></div>
+</dialog>
+
+<script src="assets/disler.js?v=028be540"></script>
+<script src="assets/saray.js?v=d53be14a"></script>
+<script src="assets/ses.js?v=5e807651"></script>
+<script src="assets/adam.js?v=0019f562"></script>
+<script src="assets/havuz.js?v=fdf46751"></script>
+<script src="assets/shadle.js?v=94f3ec0c"></script>
+<script src="assets/kafalar.js?v=11a65b5c"></script>
+<script src="assets/sahneler.js?v=f90341aa"></script>
+<script src="assets/tarifler.js?v=af7fdb43"></script>
+<script src="assets/mahzen.js?v=bea72592"></script>
+<script src="assets/kazan.js?v=1df3243e"></script>
+<script src="assets/kitap.js?v=97f98f4e"></script>
+<script src="assets/matter.min.js?v=57578efe"></script>
+<script src="assets/gonen.js?v=ca0673a7"></script>
+<script src="assets/harita.js?v=59257095"></script>
+<script src="assets/yikim.js?v=b6c8530a"></script>
 </body>
 </html>
